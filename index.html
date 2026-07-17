@@ -99,7 +99,7 @@
       letter-spacing: .11em;
     }
     .intro-title { margin: 0; color: #fff; font-size: clamp(1.72rem, 5.5vw, 2.55rem); line-height: 1.28; }
-    .intro-title span { display: block; color: var(--hpe-green); font-size: .72em; }
+    .intro-title span { display: block; color: var(--hpe-green); font-size: .90em; }
     .intro-lead { max-width: 580px; margin: 15px auto 21px; color: var(--hpe-label); font-size: .94rem; }
     .pool-badge {
       display: inline-flex;
@@ -371,6 +371,7 @@
     const CATEGORY_QUOTAS = {"產品定位":2,"CPU":2,"記憶體":2,"儲存":3,"GPU／加速卡":2,"電源／散熱":1,"管理／安全":1,"介面／PCIe 擴充":1,"網卡／網路":1,"技術規格／環境條件":2,"保固／服務":1,"開機／擴充選配":2};
     const KEYS = ["A", "B", "C", "D"];
     APP_CONFIG.resultUpload = { enabled: true, transport: "iframe-post", endpoint: "https://script.google.com/macros/s/AKfycbwccy19DkY28m5VKuvPVVR8F4uJSqjQeplr2SI7AfmM2Qa3RMa4CdmejwUTQtlYr5vfVQ/exec" };
+    const UPLOAD_CONFIRM_TIMEOUT_MS = 30000;
     const state = { student: null, quiz: [], answers: [], currentIndex: 0, answered: false, priorityUsed: 0, upload: null };
     const byId = (id) => document.getElementById(id);
 
@@ -492,10 +493,10 @@
         if (message.ok === true) completeUpload("success", "成績已成功上傳", "成績已寫入後台；可關閉此視窗查看錯題檢討。");
         else completeUpload("failed", "成績尚未上傳", "後台未完成寫入，請截圖回報管理員後重新測驗。");
       };
-      state.upload = { handler, form, requestId, timer: window.setTimeout(() => completeUpload("pending", "尚未取得可驗證確認", "8 秒內未收到可驗證的後台結果。本次成績不標示為成功或失敗；請先確認已登入公司 Google Workspace，再由管理員檢查 GAS 執行紀錄與 Notion。"), 8000) };
+      state.upload = { handler, form, requestId, timer: window.setTimeout(() => completeUpload("pending", "尚未取得可驗證確認", "30 秒內未收到可驗證的後台結果。本次成績不標示為成功或失敗；後端可能仍在處理，請勿重複送出，再由管理員檢查 GAS 執行紀錄與 Notion。"), UPLOAD_CONFIRM_TIMEOUT_MS) };
       window.addEventListener("message", handler);
       setUploadStatus("sending", "正在將成績安全上傳至後台，請稍候。");
-      showUploadModal("sending", "正在上傳成績", "系統正在處理成績，通常會在數秒內完成。請勿關閉頁面。");
+      showUploadModal("sending", "正在上傳成績", "系統正在寫入並驗證成績，最長可能需要 30 秒。請勿關閉頁面或重複送出。");
       try {
         form.submit();
       } catch (error) {
